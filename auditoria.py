@@ -31,7 +31,7 @@ def confere(item: str, publicado: float, refeito: float, folga: float = 0.0) -> 
 
 def carregar() -> list[dict]:
     r = duckdb.sql(f"""select linha, Invoice, StockCode, Quantity, InvoiceDate, Price, "Customer ID", aba
-        from read_parquet('{(RAIZ / 'data/bronze/notas.parquet').as_posix()}') order by linha""").fetchall()
+        from read_parquet('{(RAIZ / 'data/bronze/notas.parquet').as_posix()}') order by linha""").fetchall()  # noqa: S608 caminho e colunas fixos no código, sem entrada externa
     base = datetime(1899, 12, 30)
     return [{"linha": a, "nota": b.strip(), "prod": c.strip().upper(), "q": int(float(d)), "t": base + timedelta(seconds=round(float(e) * 86400)),
              "p": float(f), "cli": int(float(g)) if g not in (None, "") else None, "aba": h} for a, b, c, d, e, f, g, h in r]
