@@ -29,9 +29,12 @@ def publicar() -> dict:
             linhas = r.fetchall()
             saida[nome] = {n: [linha[i] for linha in linhas] for i, n in enumerate(nomes)}
         saida["previsao"] = prever(con)
-        un = con.execute("""select (select sum(unidades) from int_devolucao_casada)::double
+        un = con.execute("""select (select sum(unidades) from int_devolucao_casada where tipo = 'item')::double
             / (select sum(-quantidade) from stg_linhas where quarentena is null and quantidade < 0 and cliente is not null)""").fetchone()[0]
-        saida["meta"] = {"corte": config.CORTE, "fim": config.FIM, "devolucoes_casadas": round(un, 4)}
+        notas, valor_notas = con.execute("""select count(distinct linha_devolucao), coalesce(sum(valor), 0)
+            from int_devolucao_casada where tipo = 'nota inteira'""").fetchone()
+        saida["meta"] = {"corte": config.CORTE, "fim": config.FIM, "devolucoes_casadas": round(un, 4),
+                         "notas_canceladas": notas, "valor_notas_canceladas": round(valor_notas)}
     finally:
         con.close()
     config.SAIDA.mkdir(exist_ok=True)
