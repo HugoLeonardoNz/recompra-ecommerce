@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt pip-audit
+      - name: Testes da ingestão e do modelo
+        run: python -m pytest -q
+      - name: Projeto dbt compila
+        run: dbt parse --project-dir dbt --profiles-dir dbt
+        env:
+          RC_WAREHOUSE: /tmp/ci.duckdb
+      - name: Dependências sem vulnerabilidade conhecida
+        run: pip-audit -r requirements.txt
+
+  # O binário direto, e não a action: a action falha no primeiro push de um
+  # repositório, porque procura o pai do commit inicial.
+  segredos:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/r" ghcr.io/gitleaks/gitleaks:v8.24.3 git /r --redact --no-banner

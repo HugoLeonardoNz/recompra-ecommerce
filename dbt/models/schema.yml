@@ -1,0 +1,12 @@
+version: 2
+models:
+  - name: stg_linhas
+    columns:
+      - {name: linha, tests: [unique, not_null]}
+      - {name: emitida_em, tests: [not_null]}
+  - name: int_vendas
+    columns:
+      - {name: linha, tests: [unique]}
+  - name: mart_mes
+    columns:
+      - {name: mes, tests: [unique, not_null]}

@@ -1,0 +1,7 @@
+recompra:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('RC_WAREHOUSE', '../data/warehouse.duckdb') }}"
+      threads: 2
