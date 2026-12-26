@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         codigo = 0
     except Exception as exc:  # noqa: BLE001 — a execução registra e devolve código 1
         reg["status"] = "falha"
-        reg["erro"] = f"{type(exc).__name__}: {exc}"[:500]
+        reg["erro"] = f"{type(exc).__name__}: {exc}".replace(str(config.RAIZ), ".").replace(config.RAIZ.as_posix(), ".")[:500]
         traceback.print_exc()
         codigo = 1
 
